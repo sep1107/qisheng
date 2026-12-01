@@ -9,14 +9,13 @@ class TranscriptTimingTest {
     @Test fun offsetsAndSpeakerNumbersStayWithinTheirOwnSegments() {
         assertEquals(240000L, TranscriptTiming.offset(File("000002.wav")))
         assertEquals("[01:01:01]", TranscriptTiming.stamp(3661000))
-        assertEquals("[00:04:03] 分段3·说话人1：明天开会", TranscriptTiming.line(240000, 3.2, "明天开会", "1", "3"))
-        assertEquals("[00:02:03] 分段2·说话人1：讨论方案", TranscriptTiming.line(120000, 3.2, "讨论方案", "1", "2"))
+        assertEquals("[00:04:03] 明天开会", TranscriptTiming.line(240000, 3.2, "明天开会"))
+        assertEquals("[00:02:03] 讨论方案", TranscriptTiming.line(120000, 3.2, "讨论方案"))
         assertEquals("[00:00:03] 普通转写", TranscriptTiming.line(0, 3.2, "普通转写"))
     }
     @Test fun missingTimingIsNotInventedAndBlankResultsStayBlank() {
         assertEquals("未提供时间", TranscriptTiming.line(120000, Double.NaN, "未提供时间"))
-        assertEquals("", TranscriptTiming.line(120000, 2.0, " ", "1", "2"))
-        assertEquals("[00:00:00] 原文", TranscriptTiming.line(0, 0.0, "原文", "姓名\n伪造", "1"))
+        assertEquals("", TranscriptTiming.line(120000, 2.0, " "))
     }
     @Test fun paraformerKeepsFinalSentenceTimesAndTranscriptDoesNotDoubleStamp() {
         val results = ParaformerResults(timestampOffsetMs = 120000)
