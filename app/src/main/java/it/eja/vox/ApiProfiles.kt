@@ -104,7 +104,7 @@ fun ApiSettingsDialog(prefs: SharedPreferences, checkUpdate: () -> Unit, dismiss
                     if (page == 0) {
                         Row { Checkbox(liveEnabled, { liveEnabled = it }); Text("实时字幕") }
                         Text("默认开启，完整文字以分段转写为准。")
-                        Text("启用时，星辰使用多人模型；编号仅在本分段内有效，不代表真实姓名。其他接口回退普通转写。新转写保留接口返回的句子时间戳，不支持时显示分段时间；旧文字不自动重转。")
+                        Text("新转写保留接口返回的句子时间戳，不支持时显示分段时间；旧文字不自动重转。")
                     }
                     Text("按 1→2→3 顺序尝试；仅启用的接口会接收${if (page == 0) "音频" else "文字"}。")
                     Row { Checkbox(freeOnly, { freeOnly = it }); Text("仅使用我确认仍有免费额度的接口") }

@@ -33,7 +33,7 @@
 
 | 用途 | 配置 |
 |---|---|
-| 星辰等 OpenAI 兼容转写 | 完整 HTTPS `audio/transcriptions` 地址、Key、模型 ID |
+| OpenAI 兼容转写 | 完整 HTTPS `audio/transcriptions` 地址、Key、模型 ID |
 | 百炼转写及字幕 | 完整 WSS 地址、Key、`paraformer-realtime-v2` |
 | Groq 转写 | 完整 HTTPS 转写地址、Key、Whisper 模型；部分网络出口需要代理 |
 | 总结 | 完整 HTTPS `chat/completions` 地址、Key、模型及输出语言 |
