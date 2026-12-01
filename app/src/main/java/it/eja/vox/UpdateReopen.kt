@@ -13,6 +13,11 @@ internal object UpdateReopen {
     private fun prefs(context: Context) = context.getSharedPreferences("qisheng_update", Context.MODE_PRIVATE)
     private fun callback(context: Context, id: Int = 0) = PendingIntent.getBroadcast(context, id,
         Intent(context, UpdateReopenReceiver::class.java).addFlags(Intent.FLAG_RECEIVER_FOREGROUND), PendingIntent.FLAG_IMMUTABLE)
+    private fun launchCallback(context: Context) = PendingIntent.getActivity(context, 0,
+        Intent(context, MainActivity::class.java).setAction("it.eja.vox.REOPEN_AFTER_UPDATE")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_IMMUTABLE)
+
     private fun schedule(context: Context) {
         val alarms = context.getSystemService(AlarmManager::class.java)
         val now = SystemClock.elapsedRealtime()
@@ -29,11 +34,11 @@ internal object UpdateReopen {
     }
 
     fun afterInstall(context: Context) {
-        check(prefs(context).edit().putInt("version", BuildConfig.VERSION_CODE)
-            .putLong("expires", SystemClock.elapsedRealtime() + 600_000).commit())
-        // Let the system installer finish returning to the launcher before opening.
+        cancel(context)
+        android.util.Log.i("QishengUpdate", "Scheduled direct reopen version=${BuildConfig.VERSION_CODE}")
+        // Start the activity directly so this step does not depend on another broadcast.
         context.getSystemService(AlarmManager::class.java).setExactAndAllowWhileIdle(
-            AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + 5_000, callback(context))
+            AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + 5_000, launchCallback(context))
     }
 
     fun cancel(context: Context) {
@@ -41,6 +46,7 @@ internal object UpdateReopen {
         val alarms = context.getSystemService(AlarmManager::class.java)
         alarms.cancel(callback(context))
         alarms.cancel(callback(context, 1))
+        alarms.cancel(launchCallback(context))
     }
 
     fun check(context: Context) {
@@ -49,15 +55,8 @@ internal object UpdateReopen {
         if (version == 0) return
         when {
             SystemClock.elapsedRealtime() >= pending.getLong("expires", 0) -> cancel(context)
-            BuildConfig.VERSION_CODE >= version -> open(context)
+            BuildConfig.VERSION_CODE >= version -> afterInstall(context)
         }
-    }
-
-    fun open(context: Context) {
-        cancel(context)
-        android.util.Log.i("QishengUpdate", "Opening updated app version=${BuildConfig.VERSION_CODE}")
-        context.startActivity(Intent(context, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
     }
 }
 
