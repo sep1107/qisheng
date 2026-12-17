@@ -307,6 +307,7 @@ class MainActivity : ComponentActivity() {
                 onDismissRequest = { showActionMenu = false },
                 title = { Text("AI 操作") },
                 text = {
+                    SuppressDialogKeyboard()
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         ListItem(
                             headlineContent = { Text(if (savedSummary.isBlank()) "生成总结" else if (!RecordingStore.summaryCurrent(selectedFolder)) "更新总结（转写已变化，消耗额度）" else "查看已保存总结（不调用 API）") },
@@ -346,7 +347,7 @@ class MainActivity : ComponentActivity() {
                             value = otherPrompt,
                             onValueChange = { otherPrompt = it },
                             label = { Text("其他要求") },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().tapToEdit()
                         )
                     }
                 },
@@ -370,7 +371,8 @@ class MainActivity : ComponentActivity() {
                 onDismissRequest = { showTranslationDialog = false },
                 title = { Text("选择语言") },
                 text = {
-                    TextField(value = targetLang, onValueChange = { targetLang = it }, label = { Text("语言") }, modifier = Modifier.fillMaxWidth())
+                    SuppressDialogKeyboard()
+                    TextField(value = targetLang, onValueChange = { targetLang = it }, label = { Text("语言") }, modifier = Modifier.fillMaxWidth().tapToEdit())
                 },
                 confirmButton = {
                     TextButton(onClick = {

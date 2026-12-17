@@ -71,7 +71,12 @@ fun HistoryDialog(root: File, busy: Boolean, close: () -> Unit, select: (File) -
     }
     editing?.let { folder ->
         AlertDialog(onDismissRequest = { editing = null }, title = { Text("录音备注名") },
-            text = { TextField(name, { if (it.length <= 100) name = it }, label = { Text("名称（可留空）") }) },
+            text = {
+                Column {
+                    SuppressDialogKeyboard(folder.name)
+                    TextField(name, { if (it.length <= 100) name = it }, label = { Text("名称（可留空）") }, modifier = Modifier.fillMaxWidth().tapToEdit())
+                }
+            },
             confirmButton = { TextButton({ if (!busy) change { SessionLibrary.rename(root, folder.name, name) }; editing = null }) { Text("保存") } },
             dismissButton = { TextButton({ editing = null }) { Text("取消") } })
     }

@@ -1,15 +1,80 @@
 package it.eja.vox
 
 import android.content.SharedPreferences
+import android.view.WindowManager
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
+
+@Composable
+internal fun SuppressDialogKeyboard(trigger: Any? = Unit) {
+    val view = LocalView.current
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    SideEffect {
+        (view.parent as? DialogWindowProvider)?.window?.setSoftInputMode(
+            WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN or
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        )
+    }
+    LaunchedEffect(trigger) {
+        focusManager.clearFocus(force = true)
+        keyboard?.hide()
+    }
+}
+
+internal fun Modifier.tapToEdit(): Modifier = composed {
+    var armed by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
+    val requester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(armed) {
+        if (armed) {
+            requester.requestFocus()
+            keyboard?.show()
+        }
+    }
+    this
+        .focusRequester(requester)
+        .focusProperties { canFocus = armed }
+        .onFocusChanged { state ->
+            if (state.isFocused) {
+                focused = true
+            } else if (focused) {
+                focused = false
+                armed = false
+            }
+        }
+        .pointerInput(armed) {
+            if (!armed) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    if (waitForUpOrCancellation() != null) {
+                        armed = true
+                    }
+                }
+            }
+        }
+}
 
 object ApiProfiles {
     fun load(prefs: SharedPreferences, kind: String): List<ApiProfile> = (0..2).map { index ->
@@ -91,13 +156,14 @@ fun ApiSettingsDialog(prefs: SharedPreferences, checkUpdate: () -> Unit, dismiss
             if (receiverError.isNotBlank()) Text(receiverError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }
     }, text = {
+        SuppressDialogKeyboard(page to index)
         key(page) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (page == 2) {
                     Text("接收端使用同一协议，只需填写地址和令牌。")
                     Row { Checkbox(receiverEnabled, { receiverEnabled = it; if (!it) autoSend = false }); Text("启用接收端") }
-                    OutlinedTextField(receiverUrl, { receiverUrl = it }, label = { Text("完整 HTTPS 接收地址") }, singleLine = true)
-                    OutlinedTextField(receiverToken, { receiverToken = it }, label = { Text("接收令牌（至少24位）") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
+                    OutlinedTextField(receiverUrl, { receiverUrl = it }, label = { Text("完整 HTTPS 接收地址") }, singleLine = true, modifier = Modifier.fillMaxWidth().tapToEdit())
+                    OutlinedTextField(receiverToken, { receiverToken = it }, label = { Text("接收令牌（至少24位）") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().tapToEdit())
                     Row { Checkbox(autoSend, { autoSend = it }, enabled = receiverEnabled); Text("总结完成后自动发送") }
                     Text("原文和总结一起发送，不自动生成总结、不发送音频、不追溯旧总结。断网后台重试，不阻塞录音；已发送版本不自动覆盖。")
                 } else {
@@ -109,20 +175,20 @@ fun ApiSettingsDialog(prefs: SharedPreferences, checkUpdate: () -> Unit, dismiss
                     Row { Checkbox(freeOnly, { freeOnly = it }); Text("仅使用我确认仍有免费额度的接口") }
                     Row { (0..2).forEach { n -> TextButton({ if (page == 0) asrIndex = n else llmIndex = n }) { Text(if (index == n) "【${n + 1}】" else "${n + 1}") } } }
                     Row { Checkbox(profile.enabled, { update(profile.copy(enabled = it)) }); Text("启用此接口") }
-                    TextField(profile.name, { update(profile.copy(name = it)) }, label = { Text("接口名称") })
-                    TextField(profile.url, { update(profile.copy(url = it)) }, label = { Text(if (page == 0) "完整 HTTPS / WSS 接口地址" else "完整 HTTPS 总结接口地址") })
-                    TextField(profile.key, { update(profile.copy(key = it)) }, label = { Text("API Key") }, visualTransformation = PasswordVisualTransformation())
-                    TextField(profile.model, { update(profile.copy(model = it)) }, label = { Text("模型 ID") })
+                    TextField(profile.name, { update(profile.copy(name = it)) }, label = { Text("接口名称") }, modifier = Modifier.fillMaxWidth().tapToEdit())
+                    TextField(profile.url, { update(profile.copy(url = it)) }, label = { Text(if (page == 0) "完整 HTTPS / WSS 接口地址" else "完整 HTTPS 总结接口地址") }, modifier = Modifier.fillMaxWidth().tapToEdit())
+                    TextField(profile.key, { update(profile.copy(key = it)) }, label = { Text("API Key") }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().tapToEdit())
+                    TextField(profile.model, { update(profile.copy(model = it)) }, label = { Text("模型 ID") }, modifier = Modifier.fillMaxWidth().tapToEdit())
                     Row { Checkbox(profile.free, { update(profile.copy(free = it)) }); Text("已在控制台确认有免费额度") }
-                    TextField(profile.freeUntil, { update(profile.copy(freeUntil = it)) }, label = { Text("免费截止日期 YYYY-MM-DD（UTC，可留空）") })
+                    TextField(profile.freeUntil, { update(profile.copy(freeUntil = it)) }, label = { Text("免费截止日期 YYYY-MM-DD（UTC，可留空）") }, modifier = Modifier.fillMaxWidth().tapToEdit())
                     TextField(if (profile.dailyLimit == 0) "" else profile.dailyLimit.toString(),
                         { value -> if (value.all(Char::isDigit)) update(profile.copy(dailyLimit =
                             if (value.isEmpty()) 0 else (value.toLongOrNull() ?: Int.MAX_VALUE.toLong()).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())) },
-                        label = { Text("本机每日请求上限（留空不限制）") })
+                        label = { Text("本机每日请求上限（留空不限制）") }, modifier = Modifier.fillMaxWidth().tapToEdit())
                     val host = runCatching { java.net.URI(profile.url).host }.getOrNull()
                     val until = host?.let { prefs.getLong("cooldown_${it.lowercase()}", 0) } ?: 0
                     if (until > System.currentTimeMillis()) Text("服务商冷却至 " + java.text.DateFormat.getDateTimeInstance().format(java.util.Date(until)))
-                    if (page == 1) TextField(language, { language = it }, label = { Text("总结语言") })
+                    if (page == 1) TextField(language, { language = it }, label = { Text("总结语言") }, modifier = Modifier.fillMaxWidth().tapToEdit())
                     Text("UTC 每日重置；本机计数不是服务商真实剩余额度。免费价格须在服务商核实，超时重试可能计费。")
                 }
             }

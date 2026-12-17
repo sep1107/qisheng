@@ -81,6 +81,6 @@
 ./gradlew testDebugUnitTest assembleDebug lintDebug
 ```
 
-本地 APK：`app/build/outputs/apk/debug/app-debug.apk`。正式版 0.7.8（versionCode 708）更新桌面图标。构建和单元测试通过。同签名覆盖安装保留转写、总结与 Obsidian 配置。
+本地 APK：`app/build/outputs/apk/debug/app-debug.apk`。源码当前版本 0.7.9（versionCode 709）关闭设置等弹窗自动唤起软键盘，仅主动点击输入框时才弹出键盘；当前已发布正式版为 0.7.8（versionCode 708）。构建、Lint 和单元测试通过。同签名覆盖安装保留转写、总结与 Obsidian 配置。
 
 详细验证范围及尚未实测项见 [VALIDATION.md](VALIDATION.md)。本仓库保留上游提交历史和版权，遵循 GPL-3.0。
