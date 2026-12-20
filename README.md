@@ -2,7 +2,7 @@
 
 适合安卓录音笔的长录音、在线转写与 AI 总结应用。支持 Android 7.0 及以上，已在刷入 Android 8.1 的搜狗 S1 录音笔上进行过长录音与转写测试。
 
-**当前版本 0.7.8** · [下载 APK](https://github.com/sep1107/qisheng/releases/latest) · [验证记录](VALIDATION.md)
+**当前版本 0.7.9** · [下载 APK](https://github.com/sep1107/qisheng/releases/latest) · [验证记录](VALIDATION.md)
 
 基于 [eja/vox](https://github.com/eja/vox) 开发，保留原作者版权与 [GPL-3.0 许可证](LICENSE)。本仓库独立维护柒声品牌及新增功能。
 
@@ -23,7 +23,7 @@
 
 0.7.8 起，柒声使用绿色声波图标，原来的蓝发麦克风头像改由小柒助手使用。
 
-从 [最新 Release](https://github.com/sep1107/qisheng/releases/latest) 下载 `qisheng-0.7.8.apk`。应用包名为 `io.github.sep1107.qisheng`。
+从 [最新 Release](https://github.com/sep1107/qisheng/releases/latest) 下载 `qisheng-0.7.9.apk`。应用包名为 `io.github.sep1107.qisheng`。
 
 已有柒声请直接覆盖安装，**不要卸载旧版或清除数据**，这样保留现有 API、发送配置和历史。新版沿用现有签名及配置键。应用内更新使用系统安装会话及完成回调。Android 9及以下先约30秒检查一次，再由系统每分钟补偿检查、只在10分钟内尝试，只在目标版本已安装后打开；取消安装即撤销，避免厂商更新强停吞掉即时回调。外部安装器直接安装仍受其行为影响。Android 10及以上保持手动打开。
 
@@ -81,6 +81,6 @@
 ./gradlew testDebugUnitTest assembleDebug lintDebug
 ```
 
-本地 APK：`app/build/outputs/apk/debug/app-debug.apk`。源码当前版本 0.7.9（versionCode 709）关闭设置等弹窗自动唤起软键盘，仅主动点击输入框时才弹出键盘；当前已发布正式版为 0.7.8（versionCode 708）。构建、Lint 和单元测试通过。同签名覆盖安装保留转写、总结与 Obsidian 配置。
+本地 APK：`app/build/outputs/apk/debug/app-debug.apk`。正式版 0.7.9（versionCode 709）关闭设置等弹窗自动唤起软键盘，仅主动点击输入框时才弹出键盘。构建、Lint 和单元测试通过。同签名覆盖安装保留转写、总结与 Obsidian 配置。
 
 详细验证范围及尚未实测项见 [VALIDATION.md](VALIDATION.md)。本仓库保留上游提交历史和版权，遵循 GPL-3.0。
